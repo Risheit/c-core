@@ -21,7 +21,7 @@
 
 #define TEST_DNAME _std_test_data_main
 
-/* Verification Macros */
+/* -- Verification Macros -- */
 
 /**
  * Immediately causes the currently running test to end, registering as a
@@ -128,7 +128,7 @@
     return;                                                                    \
   } while (0)
 
-/* Registration Macros */
+/* -- Registration Macros -- */
 
 /**
  * Initializes standard information about this test file.
@@ -174,9 +174,9 @@
     }                                                                          \
     if (TEST_DNAME.state == testing_FAILED) {                                  \
       TEST_DNAME.failed++;                                                     \
-      std_eprintf("> -- FAILED: %s.\n", TEST_DNAME.message);                   \
+      std_eprintf("> -- " #testname " FAILED: %s.\n", TEST_DNAME.message);     \
     } else if (TEST_DNAME.is_verbose && TEST_DNAME.state == testing_PASSED) {  \
-      std_eprintf("> -- PASSED.\n");                                           \
+      std_eprintf("> -- " #testname " PASSED.\n");                             \
     }                                                                          \
     TEST_DNAME.state = testing_NOT_RUN;                                        \
     std_set_abort_hook(old_abort);                                             \
@@ -203,8 +203,10 @@
   do {                                                                         \
     std_eprintf("\n%d/%d failed tests (%d skipped).\n\n", TEST_DNAME.failed,   \
                 TEST_DNAME.run + TEST_DNAME.skipped, TEST_DNAME.skipped);      \
-    return TEST_DNAME.failed;                                                  \
+    return TEST_DNAME.failed > 0 ? 1 : 0;                                      \
   } while (0)
+
+/* -- Internal Data Structures -- */
 
 /**
  * Defines a test function named [testname]. Test function names should be valid

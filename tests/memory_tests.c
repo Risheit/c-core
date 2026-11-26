@@ -30,8 +30,16 @@ TEST(init_dynamic_arena) {
   std_arena *arena = std_arena_create(arena_size, 0);
 
   size_t allocated_arena_size = std_arena_size(arena);
-  test_alloc(arena, arena_size);
+  unsigned char *alloc = test_alloc(arena, arena_size);
   IS_TRUE(std_arena_size(arena) == allocated_arena_size);
+  IS_TRUE(alloc[2] = 0xDD);
+
+  // Test alloc on resized arena succeeds
+  alloc = test_alloc(arena, arena_size);
+  IS_FALSE(alloc == nullptr);
+  IS_TRUE(std_arena_size(arena) > allocated_arena_size); // Arena grown
+  IS_TRUE(alloc[2] = 0xDD);
+
   std_arena_destroy(arena);
 }
 
@@ -44,6 +52,9 @@ TEST(init_static_arena) {
   test_alloc(arena, arena_size / 2); // Allocate within arena size
 
   IS_TRUE(std_arena_size(arena) == arena_size - ARENA_META_SIZE); // No resize
+
+  IS_PANIC(test_alloc(arena, arena_size + 2)); // Resize forced
+
   std_arena_destroy(arena);
 }
 

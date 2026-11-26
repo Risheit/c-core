@@ -47,42 +47,43 @@ void add_test_file(std_arena *restrict arena, test_node **restrict head,
 }
 
 int run_tests(test_node *head, test_opts opts) {
-  uint32_t failed_tests = 0;
+  uint32_t failed_test_files = 0;
   uint32_t invalid_tests = 0;
   const std_string verbose_flag = str(" v");
 
   std_eprintf("\nRunning Tests:\n\n");
   test_node *cur = head;
-  while (cur != nullptr) {
-    std_arena *working_memory = std_arena_create(sizeof(char) * 1024, 0);
-    // If verbose, send info to test files
-    std_string path =
-        std_str_append(working_memory, cur->test_file,
-                       opts.is_verbose ? verbose_flag : std_str_empty());
+  std_with_arena(working_memory, std_arena_create(sizeof(char) * 1024, 0)) {
+    while (cur != nullptr) {
+      std_arena_clean(working_memory);
 
-    // Argument strings are null-terminated
-    int ret = system(std_buf(path));
-    if (ret != 0) {
-      std_eprintf("> Unable to run test file: %s\n", std_buf(path));
-      invalid_tests++;
-    } else if (ret > 0) {
-      failed_tests++;
+      // If verbose, send info to test files
+      std_string path =
+          std_str_append(working_memory, cur->test_file,
+                         opts.is_verbose ? verbose_flag : std_str_empty());
+
+      int ret = system(std_buf(path));
+      if (ret < 0) {
+        std_eprintf("> Unable to run test file: %s\n",
+                    std_str_sbuf(working_memory, path));
+        invalid_tests++;
+      } else if (ret > 0) {
+        failed_test_files++;
+      }
+      cur = cur->next;
     }
-    std_arena_destroy(working_memory);
-    cur = cur->next;
   }
 
-  if (failed_tests == 0) {
+  if (failed_test_files == 0) {
     std_printf("\n> All tests passed!\n");
   } else {
-    std_printf("\n> There were %d failing test file(s).\n",
-               failed_tests);
+    std_printf("\n> There were %d failing test file(s).\n", failed_test_files);
   }
   if (invalid_tests > 0) {
     std_printf("> Unable to launch some test file(s)!\n");
   }
 
-  return failed_tests;
+  return failed_test_files;
 }
 
 // Macro prevents pointer decay for c strings, making the str() macro faster.

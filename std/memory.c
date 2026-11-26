@@ -75,15 +75,18 @@ static bool alloc_mem_page(mem_page **page, size_t size) {
 
 std_arena *std_arena_create(size_t size, std_arena_flags flags) {
   std_arena *arena = malloc(sizeof(std_arena));
+  bool panic_on_alloc_fail = !(flags & ARENA_CONT_ON_ALLOC_FAIL);
 
-  if (!(flags & ARENA_CONT_ON_ALLOC_FAIL) && arena == nullptr) {
-    std_panic("Unable to allocate space for arena");
+  if (arena == nullptr) {
+    if (panic_on_alloc_fail)
+      std_panic("Unable to allocate space for arena");
+    else
+      return nullptr;
   }
 
   arena->flags = flags;
 
-  if (!(flags & ARENA_CONT_ON_ALLOC_FAIL) &&
-      !alloc_mem_page(&arena->first_page, size)) {
+  if (panic_on_alloc_fail && !alloc_mem_page(&arena->first_page, size)) {
     free(arena);
     std_panic("Unable to allocate space for arena");
   }
@@ -157,7 +160,7 @@ static bool resize(std_arena *arena, size_t min_size) {
 
   mem_page *page = arena->cur_page;
 
-  // Use existing allocated page if it exists.
+  // Use next existing allocated page if it exists.
   if (page != nullptr && page->next_page != nullptr) {
     arena->cur_page = page->next_page;
     arena->cur_page->offset = BASE_MEM_PAGE_OFFSET; // Clean page for new memory
@@ -166,14 +169,15 @@ static bool resize(std_arena *arena, size_t min_size) {
 
   // Create new page of EXPANSION_FACTOR size allocation.
   size_t cur_size = page != nullptr ? page->size : 1;
-  size_t page_size = cur_size * EXPANSION_FACTOR;
-  while (page_size <= min_size) {
-    page_size *= EXPANSION_FACTOR;
+  size_t new_page_size = cur_size * EXPANSION_FACTOR;
+  while (new_page_size <= min_size) { // Ensure page has space for allocation
+    new_page_size *= EXPANSION_FACTOR;
   }
-  page_size += align_forward(page_size);
+  new_page_size += align_forward(new_page_size);
 
   mem_page *new_page;
-  if (!alloc_mem_page(&new_page, page_size)) {
+  std_assert(new_page_size > 0, "Attempted to resize to a 0-page size");
+  if (!alloc_mem_page(&new_page, new_page_size)) {
     return false;
   }
 
@@ -198,7 +202,8 @@ void *std_arena_alloc(std_arena *arena, size_t size) {
   // Resize if necessary and allowed
   mem_page *page = arena->cur_page;
   if (page == nullptr || page->size < alloc_amt + page->offset) {
-    bool stop_resize = arena->flags & ARENA_STOP_RESIZE;
+    bool stop_resize =
+        arena->flags & ARENA_STOP_RESIZE || arena->iflags & IS_STACK;
     bool panic_on_alloc_fail = !(arena->flags & ARENA_CONT_ON_ALLOC_FAIL);
 
     if (stop_resize || !resize(arena, alloc_amt)) {

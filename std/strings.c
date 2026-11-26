@@ -6,9 +6,16 @@
 #include <stdio.h>
 #include <string.h>
 
+// #define STR_VALID(str) \
+//   std_assert(std_str_err(str) == 0, "String has an error code %d", \
+//              std_str_err(str))
+
 #define STR_VALID(str)                                                         \
-  std_assert(std_str_err(str) == 0, "String has an error code %d",             \
-             std_str_err(str))
+  do {                                                                         \
+    if (std_str_err(str) != 0)                                                 \
+      std_panic("String error %d: %s", std_str_err(str),                       \
+                std_str_strerror(std_str_err(str)));                           \
+  } while (0)
 
 static std_string str_alloc_n(std_arena *arena, const char *buf, size_t n) {
   char *memory = std_arena_alloc(arena, n * sizeof(buf));
@@ -165,7 +172,7 @@ std_string std_str_append(std_arena *arena, std_string left, std_string right) {
   // Allocate enough space for left and right, then copy them into the buffer in
   // parts.
   char *res = std_arena_alloc(arena, size * sizeof(left._buf));
-  if (res == NULL)
+  if (res == NULL) // Arena set to not panic on alloc fail
     return (std_string){._err = STERR_OMEM};
 
   strncpy(res, left._buf, std_str_len(left));
@@ -216,4 +223,19 @@ std_string std_str_bad_ped(int err) {
   return string;
 }
 
-int std_str_err(std_string str) { return str._err; }
+std_sterr std_str_err(std_string str) { return str._err; }
+
+const char *std_str_strerror(std_sterr str_err) {
+  switch (str_err) {
+  case STERR_OMEM:
+    return "Out of memory to allocate string";
+  case STERR_BIG:
+    return "String too big for buffer";
+  case STERR_TPOT:
+    return "TEAPOT: Unknown error";
+  case STERR_READ:
+    return "String could not be read";
+  }
+
+  return "Unknown error"; // Default in case an out-of-bounds int code is given
+}

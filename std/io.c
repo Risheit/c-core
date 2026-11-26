@@ -38,16 +38,16 @@ static const char *fopen_string(std_fopen_state state, bool dont_overwrite) {
 
 std_file *std_file_open(std_arena *arena, std_string name,
                         std_fopen_state state, std_fopen_flags flags) {
-  std_arena *working_memory =
-      std_arena_create((PATH_MAX + 1) * sizeof(char), ARENA_STOP_RESIZE);
-
   std_file *file = std_arena_alloc(arena, sizeof(std_file));
   if (!file) {
     return nullptr;
   }
 
-  file->handle = fopen(std_str_sbuf(working_memory, name),
-                       fopen_string(state, flags & FOPEN_NO_OVERWRITE));
+  std_with_arena(working_memory, std_arena_create((PATH_MAX + 1) * sizeof(char),
+                                                  ARENA_STOP_RESIZE)) {
+    file->handle = fopen(std_str_sbuf(working_memory, name),
+                         fopen_string(state, flags & FOPEN_NO_OVERWRITE));
+  }
   file->err = 0;
   file->active = true;
 
@@ -56,7 +56,6 @@ std_file *std_file_open(std_arena *arena, std_string name,
     file->err = errno;
     file->active = false;
   }
-
   return file;
 }
 

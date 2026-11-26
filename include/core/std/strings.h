@@ -35,12 +35,12 @@ typedef struct std_string {
  */
 typedef std_string std_string_view;
 
-enum {
+typedef enum {
   STERR_OMEM = 1, // Out of memory to allocate string.
   STERR_BIG = 2,  // String too big to be stored (length field overflows).
   STERR_TPOT = 3, // No reason given for bad string.
   STERR_READ = 4  // String could not be properly read.
-};
+} std_sterr;
 
 /**
  * Initializes a dynamic string into [str] from a given null-terminated char
@@ -152,7 +152,6 @@ std_string_view std_str_rtrim(std_string str);
  */
 std_string_view std_str_trim(std_string str);
 
-
 /**
  * Appends [left] to [right] and stores it in [arena]. If [arena] cannot store
  * the appended strings and doesn't panic, an error string is returned.
@@ -181,7 +180,7 @@ bool std_str_is_empty(std_string str);
  *
  * Note that this buffer is not guaranteed to be null-terminated! Cap all
  * interactions with raw buffers with the string's length using [str_len], or
- * use [str_get_safe] to get a safe null-terminated copy.
+ * use [str_str_sbuf] to get a safe null-terminated copy.
  */
 const char *std_str_buf(std_string str);
 
@@ -224,6 +223,11 @@ std_string std_str_bad_ped(int err);
  * problem. See associated [STERR_] string error codes in this header file for
  * the meaning of each code.
  */
-int std_str_err(std_string str);
+std_sterr std_str_err(std_string str);
+
+/**
+ * Returns the null-terminated string representation of a string error code.
+ */
+const char *std_str_strerror(std_sterr str_err);
 
 #endif // STD_STRINGS_H
