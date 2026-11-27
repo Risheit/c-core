@@ -62,7 +62,7 @@ int run_tests(test_node *head, test_opts opts) {
           std_str_append(working_memory, cur->test_file,
                          opts.is_verbose ? verbose_flag : std_str_empty());
 
-      int ret = system(std_buf(path));
+      int ret = system(std_str_sbuf(working_memory, path));
       if (ret < 0) {
         std_eprintf("> Unable to run test file: %s\n",
                     std_str_sbuf(working_memory, path));
