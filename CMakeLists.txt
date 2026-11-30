@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.20...4.5)
 
 project(
   C_Core
@@ -34,4 +34,3 @@ endif()
 
 message(STATUS "Configuring C-Core library")
 add_subdirectory(std)
-
