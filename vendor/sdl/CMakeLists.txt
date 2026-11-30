@@ -1,9 +1,9 @@
-include(fetchcontent)
+include(FetchContent)
 
-fetchcontent_declare(
+FetchContent_declare(
   SDL3
   GIT_REPOSITORY https://github.com/libsdl-org/sdl.git 
-  GIT_TAG release-3.2.x
+  GIT_TAG release-3.4.x
 )
 
-fetchcontent_makeavailable(SDL3)
+FetchContent_makeavailable(SDL3)
