@@ -118,7 +118,7 @@ std_szptr std_file_read(std_file *file, std_arena *arena, size_t n,
   byte *ptr = std_arena_alloc(arena, n * size);
   size_t amt = std_file_readp(file, ptr, n, size);
 
-  std_szptr read = {.ptr = ptr, .size = amt * size};
+  std_szptr read = {.raw = ptr, .size = amt * size};
   return read;
 }
 

@@ -237,14 +237,32 @@ size_t std_arena_size(std_arena *arena) {
   return arena->size;
 }
 
-std_szptr std_null_szptr() { return (std_szptr){.ptr = nullptr, .size = 0}; }
+void std_memcpy(void *restrict dst, const void *restrict src, size_t amt) {
+  memcpy(dst, src, amt);
+}
 
-void std_memset(std_szptr buf, int val) { memset(buf.ptr, val, buf.size); }
+void std_memset(void *buf, byte c, size_t len) { memset(buf, c, len); }
 
-int std_memcmp(std_szptr a, std_szptr b) {
-  if (a.size != b.size) {
-    return a.size > b.size ? 1 : -1;
-  }
+int std_memcmp(const void *a, const void *b, size_t size) {
+  return memcmp(a, b, size);
+}
 
-  return memcmp(a.ptr, b.ptr, a.size);
+void std_ptr_cpy(std_szptr dst, std_szptr src) {
+  std_assert(dst.size >= src.size,
+             "Destinataion too small to store copied pointer");
+  std_memcpy(dst.raw, src.raw, src.size);
+}
+
+void std_ptr_set(std_szptr buf, byte c) { std_memset(buf.raw, c, buf.size); }
+
+int std_ptr_cmp(std_szptr a, std_szptr b) {
+  if (a.size != b.size)
+    return a.size - b.size;
+
+  return std_memcmp(a.raw, b.raw, a.size);
+}
+
+std_szptr std_arena_ptr_alloc(std_arena *arena, size_t size) {
+  void *raw = std_arena_alloc(arena, size);
+  return std_ptr(raw, size);
 }

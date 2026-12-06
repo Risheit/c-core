@@ -11,26 +11,66 @@
  */
 typedef uint_least8_t byte;
 
-/**
- * Sized void pointer type.
- */
-typedef struct std_sized_ptr {
-  void *ptr;
-  size_t size;
-} std_szptr;
+/** Wrappers */
 
-std_szptr std_null_szptr();
+/**
+ * Runs the [memcpy] standard library function.
+ */
+void std_memcpy(void *restrict dst, const void *restrict src, size_t amt);
 
 /**
  * Runs the [memset] standard library function.
  */
-void std_memset(std_szptr buf, int val);
+void std_memset(void *buf, byte c, size_t len);
 
 /**
  * Runs the [memcmp] standard library function. Returns 0 if [a] and [b] are
  * equal, a positive integer if [a] > [b], and a negative integer if [b] > [a].
  */
-int std_memcmp(std_szptr a, std_szptr b);
+int std_memcmp(const void *a, const void *b, size_t size);
+
+/** Sized pointers */
+
+/**
+ * Sized void pointer type. Sized pointers are internally immutable
+ * after creation, and should be recreated instead of modified.
+ */
+typedef struct std_sized_ptr {
+  void *const raw;   // Raw data
+  const size_t size; // The total size the pointer occupies in bytes
+} std_szptr;
+
+/**
+ * Returns a new sized pointer at [ptr] of size [size].
+ */
+static inline std_szptr std_ptr(void *const ptr, size_t size) {
+  return (std_szptr){.raw = ptr, .size = size};
+}
+
+/**
+ * Returns a null sized pointer.
+ */
+static inline std_szptr std_nullptr() {
+  return (std_szptr){.raw = nullptr, .size = 0};
+}
+
+/**
+ * Copies the values of [src] into [dst]. This function is undefined if
+ * [dst] and [src] share the same address space. [dst] must have a size
+ * greater or equal to [src].
+ */
+void std_ptr_cpy(std_szptr dst, std_szptr src);
+
+/**
+ * sets all bytes of [buf] to the character [c].
+ */
+void std_ptr_set(std_szptr buf, byte c);
+
+/**
+ * compares [a] and [b]. returns 0 if [a] and [b] are equal, a positive
+ * integer if [a] > [b], and a negative integer if [b] > [a].
+ */
+int std_ptr_cmp(std_szptr a, std_szptr b);
 
 /** Arenas */
 
@@ -109,7 +149,7 @@ std_arena *std_arena_create(size_t size, enum std_arena_flags flags);
  * The initial page size of the arena will be determined by our first
  * allocation, allowing for less page waste.
  */
-#define std_dyn_arena() std_arena_create(0, 0)
+static inline std_arena *std_dyn_arena() { return std_arena_create(0, 0); }
 
 /**
  * Initializes the arena [arena] with [size] bytes and [flags] flags,
@@ -175,6 +215,12 @@ void std_arena_destroy(std_arena *arena);
  * does not panic, and the function returns [NULL].
  */
 void *std_arena_alloc(std_arena *arena, size_t size);
+
+/**
+ * Returns a sized pointer of [size] allocated in [arena] with the semantics of
+ * [std_arena_alloc].
+ */
+std_szptr std_arena_ptr_alloc(std_arena *arena, size_t size);
 
 /**
  * De-allocates all memory initialized within an arena, allowing
