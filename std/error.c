@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void (*g_abort_hook)(void) = abort;
+void (*g_abort_hook)() = abort;
 void (*g_exit_hook)(int) = exit;
 
 void std_errno_msg(const char *msg) { perror(msg); }
@@ -19,7 +19,7 @@ std_eprintf(const char *restrict format, ...) {
   return ret;
 }
 
-[[noreturn]] void _std_builtin_assert(const char *filename, const char *func,
+[[noreturn]] void std_builtin_assert(const char *filename, const char *func,
                                       int line, int expr, const char *err,
                                       const char *format, ...) {
   std_eprintf("Assertion failed: function %s, file %s, line %d\n%s: ", func,
@@ -34,7 +34,7 @@ std_eprintf(const char *restrict format, ...) {
   unreachable();
 }
 
-[[noreturn]] void _std_builtin_panic(const char *filename, const char *func,
+[[noreturn]] void std_builtin_panic(const char *filename, const char *func,
                                      int line, const char *format, ...) {
   std_eprintf("Panic: ");
 

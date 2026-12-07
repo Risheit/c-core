@@ -1,6 +1,7 @@
 #ifndef STD_MEMORY_H
 #define STD_MEMORY_H
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -14,9 +15,20 @@ typedef uint_least8_t byte;
 /** Wrappers */
 
 /**
- * Runs the [memcpy] standard library function.
+ * Copies [src] into [dst] with semantics of [memcpy]. Fails if [dst] and [src]
+ * are not the same type.
  */
-void std_memcpy(void *restrict dst, const void *restrict src, size_t amt);
+#define std_memcpy(dst, src, amt)                                              \
+  static_assert(                                                               \
+      _Generic(typeof_unqual(*(dst)), typeof_unqual(*(src)): 1, default: 0),   \
+      "dst and src must be same type");                                        \
+  std_unsafe_memcpy(dst, src, amt)
+
+/**
+ * Standard libary memcpy. Use [std_memcpy] for type checking.
+ */
+void std_unsafe_memcpy(void *restrict dst, const void *restrict src,
+                       size_t amt);
 
 /**
  * Runs the [memset] standard library function.
@@ -27,7 +39,16 @@ void std_memset(void *buf, byte c, size_t len);
  * Runs the [memcmp] standard library function. Returns 0 if [a] and [b] are
  * equal, a positive integer if [a] > [b], and a negative integer if [b] > [a].
  */
-int std_memcmp(const void *a, const void *b, size_t size);
+#define std_memcmp(a, b, amt)                                                  \
+  static_assert(                                                               \
+      _Generic(typeof_unqual(*(a)), typeof_unqual(*(b)): 1, default: 0),       \
+      "a and b must be same type");                                            \
+  std_unsafe_memcmp(a, b, amt)
+
+/**
+ * Standard library memcmp. Use [std_memcmp] for type checking.
+ */
+int std_unsafe_memcmp(const void *a, const void *b, size_t size);
 
 /** Sized pointers */
 

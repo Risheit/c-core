@@ -26,7 +26,7 @@ int std_eprintf(const char *restrict format, ...)
 
 [[noreturn]] void std_exit(int code);
 
-typedef void (*abort_hook)(void);
+typedef void (*abort_hook)();
 
 typedef void (*exit_hook)(int);
 
@@ -46,12 +46,6 @@ abort_hook std_set_abort_hook(abort_hook hook);
  */
 exit_hook std_set_exit_hook(exit_hook hook);
 
-#ifdef __builtin_expect
-#define _std_builtin_expect(e, v) __builtin_expect((e), (v))
-#else
-#define _std_builtin_expect(e, v) (e)
-#endif
-
 #ifndef NDEBUG
 /**
  * Exits the program if the given expression is true, printing a (printf)
@@ -60,10 +54,9 @@ exit_hook std_set_exit_hook(exit_hook hook);
  * regular control flow.
  */
 #define std_assert(e, format, ...)                                             \
-  (_std_builtin_expect(!(e), 0)                                                \
-       ? _std_builtin_assert(__FILE_NAME__, __func__, __LINE__, e, #e,         \
+  (!(e) ? std_builtin_assert(__FILE_NAME__, __func__, __LINE__, e, #e,         \
                              format __VA_OPT__(, ) __VA_ARGS__)                \
-       : (void)0)
+        : (void)0)
 #else
 #define std_assert(e, format, ...)
 #endif
@@ -75,22 +68,22 @@ exit_hook std_set_exit_hook(exit_hook hook);
  * equivalent to the standard [abort] function.
  */
 #define std_panic(format, ...)                                                 \
-  _std_builtin_panic(__FILE_NAME__, __func__, __LINE__,                        \
-                     format __VA_OPT__(, ) __VA_ARGS__)
+  std_builtin_panic(__FILE_NAME__, __func__, __LINE__,                         \
+                    format __VA_OPT__(, ) __VA_ARGS__)
 
 /**
  * Standard library assert function. Use [std_assert].
  */
-[[noreturn]] void _std_builtin_assert(const char *filename, const char *func,
-                                      int line, int expr, const char *err,
-                                      const char *format, ...)
+[[noreturn]] void std_builtin_assert(const char *filename, const char *func,
+                                     int line, int expr, const char *err,
+                                     const char *format, ...)
     __attribute__((format(printf, 6, 7)));
 
 /**
  * Standard library panic function. Use [std_panic].
  */
-[[noreturn]] void _std_builtin_panic(const char *filename, const char *func,
-                                     int line, const char *format, ...)
+[[noreturn]] void std_builtin_panic(const char *filename, const char *func,
+                                    int line, const char *format, ...)
     __attribute__((format(printf, 4, 5)));
 
 #endif // STD_ERROR_H
