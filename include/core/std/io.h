@@ -82,8 +82,7 @@ void std_file_close(std_file *file);
  * contain a newline (in accordance with [fgetln]. On a read of EOF, an empty
  * string is returned, and [file] is marked with [FERR_EOF].
  */
-std_string std_file_read_line(std_arena *restrict arena,
-                              std_file *restrict file);
+std_string std_file_read_line(std_arena *arena, std_file *file);
 /**
  * Returns a sized pointer containing at most [n] items of [size] bytes each
  * read from [file] with semantics equivalent to [fread]. The size of the
@@ -102,7 +101,8 @@ std_szptr std_file_read(std_file *file, std_arena *arena, size_t n,
  * the relevant error number. On a read of EOF, all available items are written,
  * and [file] is marked with [FERR_EOF].
  */
-size_t std_file_readp(std_file *file, void *ptr, size_t n, size_t size);
+size_t std_file_readp(std_file *restrict file, void *restrict ptr, size_t n,
+                      size_t size);
 
 /**
  * Writes [n] bytes to [file], each of size [size] from memory region [ptr],

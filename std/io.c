@@ -85,8 +85,7 @@ void std_file_close(std_file *file) {
   file->active = false;
 }
 
-std_string std_file_read_line(std_arena *restrict arena,
-                              std_file *restrict file) {
+std_string std_file_read_line(std_arena *arena, std_file *file) {
   std_nonnull(arena);
   std_nonnull(file);
   ACTIVE(*file);
@@ -122,7 +121,8 @@ std_szptr std_file_read(std_file *file, std_arena *arena, size_t n,
   return read;
 }
 
-size_t std_file_readp(std_file *file, void *ptr, size_t n, size_t size) {
+size_t std_file_readp(std_file *restrict file, void *restrict ptr, size_t n,
+                      size_t size) {
   std_nonnull(file);
   ACTIVE(*file);
 
