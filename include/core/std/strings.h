@@ -50,6 +50,7 @@ typedef enum {
  *
  * On an error, the [err] field of string is set to a non-zero value.
  */
+[[nodiscard]]
 std_string std_str_create(std_arena *arena, const char *buf);
 
 // When used with pointers, the expanded macro contains a sizeof(char *)
@@ -83,6 +84,7 @@ std_string std_str_create(std_arena *arena, const char *buf);
  *
  * Prefer using the [str] utility macro over this function.
  */
+[[nodiscard]]
 std_string_view std_str_const_create(const char *buf);
 
 /**
@@ -90,12 +92,14 @@ std_string_view std_str_const_create(const char *buf);
  * Returns 0 if they are equal, a positive integer if [a] > [b], and a negative
  * integer if [b] > [a].
  */
+[[nodiscard]]
 int std_str_compare(std_string a, std_string b);
 
 /**
  * Get the substring of [str] starting at (inclusive) [from] to (exclusive)
  * [end]. Returns an empty string if [from] >= [to].
  */
+[[nodiscard]]
 std_string_view std_str_substr(std_string str, size_t from, size_t to);
 
 /**
@@ -124,43 +128,51 @@ bool std_str_token_next(std_str_token *token);
 /**
  * Returns the substring that is signified by [token].
  */
+[[nodiscard]]
 std_string_view std_str_token_get(std_str_token *token);
 
 /**
  * Get the index location of the first occurrence of [c] in [str].
  */
+[[nodiscard]]
 size_t std_str_find(std_string str, char c);
 
 /**
  * Get the length of string [str].
  */
+[[nodiscard]]
 size_t std_str_len(std_string str);
 
 /**
  * Get the substring of [str] that contains no preceding whitespace characters.
  */
+[[nodiscard]]
 std_string_view std_str_ltrim(std_string str);
 
 /**
  * Get the substring of [str] that contains no trailing whitespace characters.
  */
+[[nodiscard]]
 std_string_view std_str_rtrim(std_string str);
 
 /**
  * Get the substring of [str] that contains no preceding or trailing whitespace
  * characters.
  */
+[[nodiscard]]
 std_string_view std_str_trim(std_string str);
 
 /**
  * Appends [left] to [right] and stores it in [arena]. If [arena] cannot store
  * the appended strings and doesn't panic, an error string is returned.
  */
+[[nodiscard]]
 std_string std_str_append(std_arena *arena, std_string left, std_string right);
 
 /**
  * Returns an empty string with length 0.
  */
+[[nodiscard]]
 std_string std_str_empty();
 
 /**
@@ -168,11 +180,13 @@ std_string std_str_empty();
  * but only contains null-terminator characters. Use this to read an explicit
  * null-terminator into an [std_string] if needed.
  */
+[[nodiscard]]
 std_string std_str_null();
 
 /**
  * Returns true iff the string is empty.
  */
+[[nodiscard]]
 bool std_str_is_empty(std_string str);
 
 /**
@@ -182,10 +196,14 @@ bool std_str_is_empty(std_string str);
  * interactions with raw buffers with the string's length using [str_len], or
  * use [str_str_sbuf] to get a safe null-terminated copy.
  */
+[[nodiscard]]
 const char *std_str_buf(std_string str);
 
 /** Alias to [std_str_buf] for shorter string access. */
-static inline const char *std_buf(std_string str) { return std_str_buf(str); }
+[[nodiscard]]
+static inline const char *std_buf(std_string str) {
+  return std_str_buf(str);
+}
 
 /**
  * Gets a guaranteed null-terminated buffer of the string [str]. This
@@ -195,9 +213,11 @@ static inline const char *std_buf(std_string str) { return std_str_buf(str); }
  * Use [str_get] to access the underlying buffer without a copy, but note that
  * buffer is not guaranteed to be null-terminated.
  */
+[[nodiscard]]
 const char *std_str_sbuf(std_arena *arena, std_string str);
 
 /** Alias to [std_str_sbuf] for shorter string access. */
+[[nodiscard]]
 static inline const char *std_sbuf(std_arena *arena, std_string str) {
   return std_str_sbuf(arena, str);
 }
@@ -206,16 +226,19 @@ static inline const char *std_sbuf(std_arena *arena, std_string str) {
  * Get the character at the index [at] in [str]. Throws an error if [at] is
  * past the end of the string.
  */
+[[nodiscard]]
 char std_str_at(std_string str, size_t at);
 
 /**
  * Returns an invalid string.
  */
+[[nodiscard]]
 std_string std_str_bad();
 
 /**
  * Returns an invalid string with a specific error code.
  */
+[[nodiscard]]
 std_string std_str_bad_ped(int err);
 
 /**
@@ -223,11 +246,13 @@ std_string std_str_bad_ped(int err);
  * problem. See associated [STERR_] string error codes in this header file for
  * the meaning of each code.
  */
+[[nodiscard]]
 std_sterr std_str_err(std_string str);
 
 /**
  * Returns the null-terminated string representation of a string error code.
  */
+[[nodiscard]]
 const char *std_str_strerror(std_sterr str_err);
 
 #endif // STD_STRINGS_H

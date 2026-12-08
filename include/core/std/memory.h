@@ -48,6 +48,7 @@ void std_memset(void *buf, byte c, size_t len);
 /**
  * Standard library memcmp. Use [std_memcmp] for type checking.
  */
+[[nodiscard]]
 int std_unsafe_memcmp(const void *a, const void *b, size_t size);
 
 /** Sized pointers */
@@ -64,6 +65,7 @@ typedef struct std_sized_ptr {
 /**
  * Returns a new sized pointer at [ptr] of size [size].
  */
+[[nodiscard]]
 static inline std_szptr std_ptr(void *const ptr, size_t size) {
   return (std_szptr){.raw = ptr, .size = size};
 }
@@ -71,6 +73,7 @@ static inline std_szptr std_ptr(void *const ptr, size_t size) {
 /**
  * Returns a null sized pointer.
  */
+[[nodiscard]]
 static inline std_szptr std_nullptr() {
   return (std_szptr){.raw = nullptr, .size = 0};
 }
@@ -91,6 +94,7 @@ void std_ptr_set(std_szptr buf, byte c);
  * compares [a] and [b]. returns 0 if [a] and [b] are equal, a positive
  * integer if [a] > [b], and a negative integer if [b] > [a].
  */
+[[nodiscard]]
 int std_ptr_cmp(std_szptr a, std_szptr b);
 
 /** Arenas */
@@ -163,6 +167,7 @@ typedef struct std_arena std_arena;
  * Alignment can be overridden by defining [ARENA_ALIGN] to a custom value
  * before including [memory.h].
  */
+[[nodiscard]]
 std_arena *std_arena_create(size_t size, enum std_arena_flags flags);
 
 /**
@@ -170,7 +175,10 @@ std_arena *std_arena_create(size_t size, enum std_arena_flags flags);
  * The initial page size of the arena will be determined by our first
  * allocation, allowing for less page waste.
  */
-static inline std_arena *std_dyn_arena() { return std_arena_create(0, 0); }
+[[nodiscard]]
+static inline std_arena *std_dyn_arena() {
+  return std_arena_create(0, 0);
+}
 
 /**
  * Initializes the arena [arena] with [size] bytes and [flags] flags,
@@ -235,12 +243,14 @@ void std_arena_destroy(std_arena *arena);
  * fails during this call and [CONTINUE_ON_ALLOC_FAILURE] is set, the arena
  * does not panic, and the function returns [NULL].
  */
+[[nodiscard]]
 void *std_arena_alloc(std_arena *arena, size_t size);
 
 /**
  * Returns a sized pointer of [size] allocated in [arena] with the semantics of
  * [std_arena_alloc].
  */
+[[nodiscard]]
 std_szptr std_arena_ptr_alloc(std_arena *arena, size_t size);
 
 /**
@@ -263,6 +273,7 @@ void std_arena_clean(std_arena *arena);
  * Returns [true] if the backing memory for this arena is correctly
  * allocated, and [false] otherwise.
  */
+[[nodiscard]]
 bool std_arena_is_allocated(std_arena *arena);
 
 size_t std_arena_size(std_arena *arena);

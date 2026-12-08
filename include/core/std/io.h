@@ -40,6 +40,7 @@ enum {
  * file returned is inactive and marked with the relevant error number.
  * If the file fails to allocate, then [NULL] is returned.
  */
+[[nodiscard]]
 std_file *std_file_open(std_arena *arena, std_string name,
                         std_fopen_state state, std_fopen_flags flags);
 
@@ -49,6 +50,7 @@ std_file *std_file_open(std_arena *arena, std_string name,
  * inactive and marked with the relevant error number. If the file fails to
  * allocate, then [NULL] is returned.
  */
+[[nodiscard]]
 std_file *std_file_temp(std_arena *arena);
 
 /**
@@ -156,11 +158,12 @@ uint64_t std_file_size(std_file *file);
  *
  * Note: successful calls don't set the file error code to 0. If a previous
  * function sets an error code, that code will remain on the file until cleared
- * by the [std_file_reset_err] function. If a function does error, it overwrites the
- * previous error value on the file. If the error code of a function is
+ * by the [std_file_reset_err] function. If a function does error, it overwrites
+ * the previous error value on the file. If the error code of a function is
  * important, store or check the error code with [std_file_err] before calling
  * another file function.
  */
+[[nodiscard]]
 int std_file_err(const std_file *file);
 
 /**
@@ -174,6 +177,7 @@ void std_file_reset_err(std_file *file);
  * become inoperable. All file manipulation functions on inactive files do
  * nothing, and mark the file with an error of [FERR_INACTIVE].
  */
+[[nodiscard]]
 bool std_file_is_active(const std_file *file);
 
 /**
