@@ -58,7 +58,7 @@ std_string std_str_substr(std_string str, size_t from, size_t to) {
 
   size_t len = to > std_str_len(str) ? std_str_len(str) : to;
   std_string string = {
-      ._buf = std_str_buf(str) + from, ._len = len - from, ._err = false};
+      ._buf = std_str_buf(str) + from, ._len = len - from, ._err = 0};
 
   return string;
 }

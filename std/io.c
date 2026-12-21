@@ -12,6 +12,7 @@
 
 typedef struct std_file {
   FILE *handle;
+  std_string_view name;
   int err;
   bool active;
 } std_file;
@@ -50,6 +51,7 @@ std_file *std_file_open(std_arena *arena, std_string name,
   }
   file->err = 0;
   file->active = true;
+  file->name = name;
 
   // Failed to open file.
   if (!RAW(*file)) {
@@ -64,6 +66,7 @@ std_file *std_file_temp(std_arena *arena) {
   file->handle = tmpfile();
   file->err = 0;
   file->active = true;
+  file->name = str("temp");
 
   // Failed to open file.
   if (!RAW(*file)) {
@@ -207,6 +210,11 @@ uint64_t std_file_size(std_file *file) {
 int std_file_err(const std_file *file) {
   std_nonnull(file);
   return file->err;
+}
+
+std_string_view std_file_name(const std_file *file) {
+  std_nonnull(file);
+  return file->name;
 }
 
 void std_file_reset_err(std_file *file) {

@@ -167,6 +167,12 @@ uint64_t std_file_size(std_file *file);
 int std_file_err(const std_file *file);
 
 /**
+ * Returns the name associated with [file].
+ */
+[[nodiscard]]
+std_string_view std_file_name(const std_file *file);
+
+/**
  * Resets the error code associated with [file] to 0.
  */
 void std_file_reset_err(std_file *file);
