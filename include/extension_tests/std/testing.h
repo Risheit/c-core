@@ -174,7 +174,8 @@
     }                                                                          \
     if (TEST_DNAME.state == testing_FAILED) {                                  \
       TEST_DNAME.failed++;                                                     \
-      std_eprintf("> -- " #testname " FAILED: %s.\n", TEST_DNAME.message);     \
+      std_eprintf("> -- \033[31m" #testname " FAILED: \033[0m %s.\n",          \
+                  TEST_DNAME.message);                                         \
     } else if (TEST_DNAME.is_verbose && TEST_DNAME.state == testing_PASSED) {  \
       std_eprintf("> -- " #testname " PASSED.\n");                             \
     }                                                                          \
