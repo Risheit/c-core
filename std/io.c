@@ -195,6 +195,9 @@ void std_file_seek(std_file *file, long offset, std_seek_pos whence) {
   }
 
   int res = fseek(RAW(*file), offset, sys_whence);
+  if (!res) {
+    file->err = errno;
+  }
 }
 
 uint64_t std_file_size(std_file *file) {

@@ -129,7 +129,7 @@ std_arena *std_arena_create_s(void *memory, size_t size,
 }
 
 void std_arena_destroy(std_arena *arena) {
-  if (arena->iflags & IS_ALLOCATED) {
+  if (!(arena->iflags & IS_ALLOCATED)) {
     return;
   }
 
